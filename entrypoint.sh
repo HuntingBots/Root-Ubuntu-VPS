@@ -46,6 +46,10 @@ if [ -n "${TAILSCALE_AUTHKEY}" ]; then
     sleep 3
     tailscale up --authkey="${TAILSCALE_AUTHKEY}" --hostname="${TAILSCALE_HOSTNAME:-root-ubuntu-vps}" --ssh >/dev/null 2>&1 &
     echo "[✓] Tailscale service started with SSH enabled."
+elif [ -s /var/lib/tailscale/tailscaled.state ] && command -v tailscaled >/dev/null 2>&1; then
+    echo "[*] Resuming Tailscale Mesh Network from saved state..."
+    tailscaled --state=/var/lib/tailscale/tailscaled.state >/dev/null 2>&1 &
+    echo "[✓] Tailscale service resumed."
 fi
 
 # 5. Cloudflare Tunnel Integration
@@ -55,7 +59,7 @@ if [ -n "${TUNNEL_TOKEN}" ]; then
     echo "[✓] Cloudflare Tunnel connected."
 elif [ "${QUICK_TUNNEL}" = "true" ]; then
     echo "[*] Starting Free Cloudflare Quick Tunnel (trycloudflare.com)..."
-    cloudflared tunnel --url "http://127.0.0.1:${PORT}" >/tmp/cloudflared.log 2>&1 &
+    cloudflared tunnel --no-autoupdate --url "http://127.0.0.1:${PORT}" >/tmp/cloudflared.log 2>&1 &
     sleep 4
     CF_URL=$(grep -o 'https://[-a-zA-Z0-9@:%._\+~#=]*\.trycloudflare\.com' /tmp/cloudflared.log | head -n 1 || true)
     if [ -n "${CF_URL}" ]; then
@@ -105,9 +109,26 @@ echo "  - Username:  ${WEB_USER}"
 echo "  - Password:  ${WEB_PASSWORD}"
 echo "=================================================================="
 
-# Run ttyd in foreground to keep container running 24/7
-if [ "${NO_AUTH}" = "true" ]; then
-    exec ttyd -p "${PORT}" -W -t fontSize=14 -t fontFamily="monospace" bash
+# Run ttyd in foreground (wrapped with tini if PID 1 to reap zombie processes)
+TINI_BIN=""
+if command -v tini >/dev/null 2>&1; then
+    TINI_BIN="$(command -v tini)"
+elif [ -x /usr/local/bin/tini ]; then
+    TINI_BIN="/usr/local/bin/tini"
+elif [ -x /usr/bin/tini ]; then
+    TINI_BIN="/usr/bin/tini"
+fi
+
+if [ "$$" -eq 1 ] && [ -n "${TINI_BIN}" ]; then
+    if [ "${NO_AUTH}" = "true" ]; then
+        exec "${TINI_BIN}" -- ttyd -p "${PORT}" -W -t fontSize=14 -t fontFamily="monospace" bash
+    else
+        exec "${TINI_BIN}" -- ttyd -p "${PORT}" -c "${WEB_USER}:${WEB_PASSWORD}" -W -t fontSize=14 -t fontFamily="monospace" bash
+    fi
 else
-    exec ttyd -p "${PORT}" -c "${WEB_USER}:${WEB_PASSWORD}" -W -t fontSize=14 -t fontFamily="monospace" bash
+    if [ "${NO_AUTH}" = "true" ]; then
+        exec ttyd -p "${PORT}" -W -t fontSize=14 -t fontFamily="monospace" bash
+    else
+        exec ttyd -p "${PORT}" -c "${WEB_USER}:${WEB_PASSWORD}" -W -t fontSize=14 -t fontFamily="monospace" bash
+    fi
 fi

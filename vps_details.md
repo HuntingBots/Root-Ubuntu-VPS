@@ -1,5 +1,5 @@
 # 🌐 Root Ubuntu VPS - Active VPS Details & Connection Guide
-> **Last Auto-Updated:** `2026-11-23 14:34:16 UTC`  
+> **Last Auto-Updated:** `2026-12-04 08:16:01 UTC`  
 > **Cluster ID:** `55be7236` (Raw IP hidden in global DNS)  
 > **Total Configured VPS:** `5`
 
@@ -57,7 +57,7 @@ ssh root@100.118.96.94
 - **Primary Hostname (Global DNS)**: `ghostrootvps2.55be7236.sslip.io`
 - **Alternate Hostname**: `ghostvpsroot2.55be7236.sslip.io`
 - **Dedicated Tailscale IPv4**: `100.82.133.28` (SSH Port `22`)
-- **Web Terminal (ttyd)**: `https://rocks-fans-travis-governments.trycloudflare.com` (or `http://ghostrootvps2.55be7236.sslip.io:7681`)
+- **Web Terminal (ttyd)**: `https://brochure-article-flex-nickname.trycloudflare.com` (or `http://ghostrootvps2.55be7236.sslip.io:7681`)
 
 **Direct SSH Commands**:
 ```bash
@@ -75,8 +75,8 @@ ssh root@100.82.133.28
 - **SSH Port**: `2224`
 - **Primary Hostname (Global DNS)**: `ghostrootvps3.55be7236.sslip.io`
 - **Alternate Hostname**: `ghostvpsroot3.55be7236.sslip.io`
-- **Dedicated Tailscale IPv4**: `100.94.146.3` (SSH Port `22`)
-- **Web Terminal (ttyd)**: `https://identifies-explanation-alexandria-nyc.trycloudflare.com` (or `http://ghostrootvps3.55be7236.sslip.io:7683`)
+- **Dedicated Tailscale IPv4**: `100.75.137.52` (SSH Port `22`)
+- **Web Terminal (ttyd)**: `https://relax-cheaper-kitchen-leaves.trycloudflare.com` (or `http://ghostrootvps3.55be7236.sslip.io:7683`)
 
 **Direct SSH Commands**:
 ```bash
@@ -84,7 +84,7 @@ ssh root@100.82.133.28
 ssh root@ghostrootvps3.55be7236.sslip.io -p 2224
 
 # Via Tailscale Mesh Network (if device is on Tailscale):
-ssh root@100.94.146.3
+ssh root@100.75.137.52
 ```
 
 ### 🖥️ Plan 4 (`root-ubuntu-vps-4`) - 24GB RAM | 12 vCore | 400GB NVMe

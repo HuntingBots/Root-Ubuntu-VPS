@@ -387,6 +387,7 @@ def add_new_vps(plan_num, ram, cpu, storage, ssh_port, web_port, password):
     # Docker run command
     cmd = [
         "docker", "run", "-d",
+        "--init",
         "--name", cname,
         "--hostname", f"ubuntu-vps-{plan_num}",
         "--restart", "unless-stopped",
